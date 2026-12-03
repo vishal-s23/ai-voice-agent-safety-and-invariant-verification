@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+reports/
+data/big_calls.jsonl
+.devin/
+data/bench10k.jsonl

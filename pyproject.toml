@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-voice-safety-audit"
+version = "1.0.0"
+description = "Continuous safety & invariant verification framework for autonomous voice agents at 100k calls/day scale"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.3"]
+
+[project.scripts]
+yubi-audit = "yubi_audit.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["yubi_audit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
