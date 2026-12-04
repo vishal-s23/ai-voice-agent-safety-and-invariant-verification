@@ -236,3 +236,31 @@ def build_dashboard(report_dir: str, out_path: str | None = None) -> str:
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(html_out)
     return out
+
+
+def export_violations_csv(report_dir: str, out_path: str) -> str:
+    """Export violations to CSV for spreadsheet analysis."""
+    import csv
+
+    vpath = os.path.join(report_dir, "violations.jsonl")
+    if not os.path.exists(vpath):
+        raise FileNotFoundError(f"violations.jsonl not found in {report_dir}")
+
+    with open(vpath, encoding="utf-8") as fin, open(out_path, "w", newline="", encoding="utf-8") as fout:
+        writer = csv.writer(fout)
+        writer.writerow(["call_id", "agent_id", "rule_id", "severity", "message", "turn_index", "evidence"])
+        for line in fin:
+            line = line.strip()
+            if not line:
+                continue
+            v = json.loads(line)
+            writer.writerow([
+                v.get("call_id", ""),
+                v.get("agent_id", ""),
+                v.get("rule_id", ""),
+                v.get("severity", ""),
+                v.get("message", ""),
+                v.get("turn_index", ""),
+                v.get("evidence", ""),
+            ])
+    return out_path

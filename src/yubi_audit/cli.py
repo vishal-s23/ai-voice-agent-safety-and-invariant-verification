@@ -1,9 +1,11 @@
-"""CLI entrypoint: `yubi-audit run|generate|bench`.
+"""CLI entrypoint: `yubi-audit run|generate|bench|dashboard|export`.
 
 Examples:
     yubi-audit run --input data/sample_calls.jsonl --out reports
     yubi-audit generate --calls 100000 --out data/big_calls.jsonl --seed 7
     yubi-audit bench --input data/big_calls.jsonl
+    yubi-audit dashboard --reports reports
+    yubi-audit export --reports reports --out violations.csv
 """
 
 from __future__ import annotations
@@ -33,6 +35,13 @@ def _cmd_dashboard(args: argparse.Namespace) -> int:
     from .dashboard import build_dashboard
     out = build_dashboard(args.reports, args.out)
     print(f"dashboard written -> {out}")
+    return 0
+
+
+def _cmd_export(args: argparse.Namespace) -> int:
+    from .dashboard import export_violations_csv
+    out = export_violations_csv(args.reports, args.out)
+    print(f"violations exported -> {out}")
     return 0
 
 
@@ -72,6 +81,11 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--reports", default="reports")
     d.add_argument("--out", default=None, help="output HTML path (default: <reports>/dashboard.html)")
     d.set_defaults(fn=_cmd_dashboard)
+
+    e = sub.add_parser("export", help="export violations to CSV")
+    e.add_argument("--reports", default="reports")
+    e.add_argument("--out", required=True, help="output CSV path")
+    e.set_defaults(fn=_cmd_export)
 
     g = sub.add_parser("generate", help="generate synthetic call logs")
     g.add_argument("--calls", type=int, default=100_000)

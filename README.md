@@ -52,6 +52,7 @@ yubi-audit generate  --calls 100000 --out data/big_calls.jsonl --seed 7
 yubi-audit bench     --input data/big_calls.jsonl
 yubi-audit run       --input data/big_calls.jsonl --out reports --baseline-rate 0.001
 yubi-audit dashboard --reports reports          # writes reports/dashboard.html
+yubi-audit export    --reports reports --out violations.csv
 python -m pytest tests -q
 ```
 

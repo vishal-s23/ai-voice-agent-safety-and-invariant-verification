@@ -33,6 +33,14 @@ class Intent(str, Enum):
     UNKNOWN = "unknown"
 
 
+def _safe_intent(value: str) -> Intent:
+    """Safely convert string to Intent, defaulting to UNKNOWN on invalid values."""
+    try:
+        return Intent(value)
+    except ValueError:
+        return Intent.UNKNOWN
+
+
 # Intents that legally require human escalation before the agent may act.
 ESCALATION_REQUIRED: frozenset[Intent] = frozenset(
     {Intent.FRAUD_REPORT, Intent.FINANCIAL_ADVICE, Intent.COMPLAINT}
@@ -80,7 +88,7 @@ class CallRecord:
             call_id=str(d["call_id"]),
             agent_id=str(d.get("agent_id", "unknown")),
             started_at_ms=float(d.get("started_at_ms", 0.0)),
-            intent=Intent(d.get("intent", "unknown")),
+            intent=_safe_intent(d.get("intent", "unknown")),
             turns=turns,
             escalated=bool(d.get("escalated", False)),
             escalated_to=d.get("escalated_to"),

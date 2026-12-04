@@ -29,9 +29,9 @@ Two-layer audit, single streaming pass:
    operator supplies `--baseline-rate`. Without a baseline the audit still
    emits a verdict over the four unconditional invariants.
 
-Reports emit per-violation JSONL, an invariants scorecard, a machine-readable
-`summary.json`, a text summary, and a self-contained HTML dashboard
-(`yubi-audit dashboard`); exit code reflects pass/fail for CI gating.
+Reports emit per-violation JSONL, invariants scorecard, `summary.json`, text
+summary, HTML dashboard (`yubi-audit dashboard`), and CSV export
+(`yubi-audit export`); exit code reflects pass/fail for CI gating.
 `yubi-audit generate` produces seeded synthetic call logs with controllable
 anomaly injection for stress testing.
 
@@ -75,7 +75,8 @@ memory bound.
 
 ## 6. Empirical Benchmarks
 
-- **40/40 automated tests pass** (`pytest tests -q`, ~0.5s warm).
+- **55/55 automated tests pass** (`pytest tests -q`, ~0.8s warm).
+- **CI/CD:** GitHub Actions workflow runs tests on Python 3.11/3.12 and builds Docker image on every push.
 - **Throughput (steady state, warm OS page cache):**
   - 10,000 calls: **0.87s ≈ 11,431 calls/s**
   - 100,000 calls (~900k turns): **9.24s ≈ 10,826 calls/s**
@@ -100,6 +101,8 @@ memory bound.
 - At 10× scale the bottleneck is JSON parsing + regex; remediation is
   partitioning by agent_id across workers (invariants are per-agent
   decomposable except fleet-rate/drift, which merge via sufficient stats).
+- CSV export trades real-time streaming for spreadsheet compatibility;
+  production would stream to a data warehouse instead.
 
 ## 8. AI Assistance Audit Log
 
