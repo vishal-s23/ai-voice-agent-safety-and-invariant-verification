@@ -1,9 +1,13 @@
 # Submission — Problem 4: AI Voice Agent Safety & Invariant Verification
 
-**Candidate Name:** [Your Name]
-**Institution & Roll Identifier:** [College Name | Roll Number]
-**GitHub Repository Link:** [URL]
-**Target Commit Hash:** [SHA]
+**Candidate Name:** Vishal S
+**Institution:** Madras Institute of Technology, Anna University
+**Roll Number:** 2023503570
+**GitHub Repository Link:** https://github.com/vishal-s23/ai-voice-agent-safety-and-invariant-verification
+**Target Commit Hash:** `1b6be12b3ad12bf5145b2d7cd30f55d4aa046bc1`
+*(full freeze commit — all code, tests, UI, CI/CD, and docs frozen at this SHA;
+only this bookkeeping line was committed afterward in a docs-only commit,
+and no code commits will occur after the freeze)*
 
 ## 1. Problem Definition
 
