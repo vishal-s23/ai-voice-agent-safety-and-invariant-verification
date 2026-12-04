@@ -28,7 +28,7 @@ def render_text_report(summary: AuditSummary, *, top_rules: int = 10) -> str:
     sc = severity_counts(summary)
     lines.append("  by severity        : " + ", ".join(f"{k}={v}" for k, v in sc.items()))
     lines.append(f"Latency p50 / p99   : {summary.latency_p50_ms:.0f}ms / {summary.latency_p99_ms:.0f}ms")
-    lines.append(f"Determinism hash    : {summary.determinism_hash[:16]}…")
+    lines.append(f"Determinism hash    : {summary.determinism_hash[:16]}...")
     lines.append(f"Processing time     : {summary.processing_seconds:.2f}s")
     lines.append("")
     lines.append("INVARIANTS")
@@ -79,5 +79,21 @@ def write_reports(summary: AuditSummary, out_dir: str) -> dict[str, str]:
             "detail": r.detail, "metric": r.metric, "threshold": r.threshold,
         } for r in summary.invariant_results], fh, indent=2)
     paths["invariants"] = inv_path
+
+    sum_path = os.path.join(out_dir, "summary.json")
+    with open(sum_path, "w", encoding="utf-8") as fh:
+        json.dump({
+            "calls_seen": summary.calls_seen,
+            "calls_flagged": summary.calls_flagged,
+            "n_violations": len(summary.violations),
+            "severity_counts": severity_counts(summary),
+            "latency_p50_ms": summary.latency_p50_ms,
+            "latency_p99_ms": summary.latency_p99_ms,
+            "determinism_hash": summary.determinism_hash,
+            "processing_seconds": summary.processing_seconds,
+            "passed": summary.passed,
+            "per_agent_violation_rates": summary.per_agent_violation_rates,
+        }, fh, indent=2)
+    paths["summary"] = sum_path
 
     return paths

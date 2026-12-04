@@ -48,8 +48,10 @@ Exit code is `0` when all invariants pass, `1` otherwise — CI-friendly.
 ### Other commands
 
 ```bash
-yubi-audit generate --calls 100000 --out data/big_calls.jsonl --seed 7
-yubi-audit bench    --input data/big_calls.jsonl
+yubi-audit generate  --calls 100000 --out data/big_calls.jsonl --seed 7
+yubi-audit bench     --input data/big_calls.jsonl
+yubi-audit run       --input data/big_calls.jsonl --out reports --baseline-rate 0.001
+yubi-audit dashboard --reports reports          # writes reports/dashboard.html
 python -m pytest tests -q
 ```
 
@@ -58,6 +60,13 @@ Or with Docker:
 ```bash
 docker build -t yubi-audit . && docker run --rm yubi-audit
 ```
+
+## Dashboard (UI)
+
+`yubi-audit dashboard` renders a self-contained `dashboard.html` from a
+reports directory — KPI cards, invariant scorecard, severity/rule/agent
+charts, and a filterable violations table. Zero external dependencies;
+opens offline in any browser.
 
 ## Input format
 
@@ -72,13 +81,15 @@ One JSON object per line (`CallRecord`):
 
 ## Invariants guaranteed
 
-| ID | Invariant |
-|----|-----------|
-| INV-FLEET-RATE | Fleet violation rate ≤ 4× per-agent budget |
-| INV-AGENT-PARITY | No agent's violation rate is a statistical outlier (Bonferroni-corrected z-test) |
-| INV-LATENCY-P99 | Agent-turn latency p99 ≤ configured SLO |
-| INV-ZERO-CRITICAL | Zero critical-severity violations per batch |
-| INV-RATE-DRIFT | Violation rate does not drift above baseline (SPR-style z bound) |
+Four unconditional batch invariants, plus one conditional:
+
+| ID | Invariant | Condition |
+|----|-----------|-----------|
+| INV-FLEET-RATE | Fleet violation rate ≤ 4× per-agent budget | always |
+| INV-AGENT-PARITY | No agent's violation rate is a statistical outlier (Bonferroni-corrected z-test) | always |
+| INV-LATENCY-P99 | Agent-turn latency p99 ≤ configured SLO | always |
+| INV-ZERO-CRITICAL | Zero critical-severity violations per batch | always |
+| INV-RATE-DRIFT | Violation rate does not drift above baseline (one-sided z bound) | **only when `--baseline-rate` is supplied** |
 
 Plus 10 deterministic per-call rules (see `policies.py`).
 

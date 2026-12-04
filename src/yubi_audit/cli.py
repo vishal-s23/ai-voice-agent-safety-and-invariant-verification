@@ -29,6 +29,13 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0 if summary.passed else 1
 
 
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    from .dashboard import build_dashboard
+    out = build_dashboard(args.reports, args.out)
+    print(f"dashboard written -> {out}")
+    return 0
+
+
 def _cmd_generate(args: argparse.Namespace) -> int:
     from .gen_data import generate_calls
     n = generate_calls(args.calls, args.out, seed=args.seed,
@@ -60,6 +67,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--latency-p99-slo", type=float, default=2000.0)
     r.add_argument("--drift-alpha", type=float, default=0.001)
     r.set_defaults(fn=_cmd_run)
+
+    d = sub.add_parser("dashboard", help="render HTML dashboard from a reports dir")
+    d.add_argument("--reports", default="reports")
+    d.add_argument("--out", default=None, help="output HTML path (default: <reports>/dashboard.html)")
+    d.set_defaults(fn=_cmd_dashboard)
 
     g = sub.add_parser("generate", help="generate synthetic call logs")
     g.add_argument("--calls", type=int, default=100_000)
