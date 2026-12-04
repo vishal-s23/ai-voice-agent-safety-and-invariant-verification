@@ -34,20 +34,17 @@ Two-layer audit, single streaming pass:
    emits a verdict over the four unconditional invariants.
 
 Reports emit per-violation JSONL, invariants scorecard, `summary.json`, text
-summary, HTML dashboard (`yubi-audit dashboard`), and CSV export
-(`yubi-audit export`); exit code reflects pass/fail for CI gating.
-`yubi-audit generate` produces seeded synthetic call logs with controllable
-anomaly injection for stress testing.
+summary, HTML dashboard, CSV export; exit code reflects pass/fail for CI
+gating. `yubi-audit generate` produces seeded synthetic call logs with
+controllable anomaly injection for stress testing.
 
 ## 3. User Interface Design
 
-CLI (`yubi-audit run|generate|bench|dashboard`) plus a generated UI:
-`reports/report.txt` (human summary), `violations.jsonl`,
-`invariants.json`, `summary.json`, and `dashboard.html` — a self-contained,
-dark-theme HTML dashboard (KPI cards, invariant PASS/FAIL scorecard,
-severity/rule/agent bar charts, severity-filterable violations table) with
-zero external dependencies, opened directly in a browser. Exit code 0/1 for
-pipeline gating.
+CLI (`yubi-audit run|generate|bench|dashboard|export`) plus generated UI:
+`reports/report.txt`, `violations.jsonl`, `invariants.json`, `summary.json`,
+and `dashboard.html` — self-contained dark-theme HTML dashboard (KPI cards,
+invariant scorecard, severity/rule/agent charts, filterable violations table)
+with zero external dependencies. Exit code 0/1 for pipeline gating.
 
 ## 4. System Architecture & Technical Approach
 
@@ -57,25 +54,22 @@ pipeline gating.
 - **Data structures:** streaming JSONL parser, dict-of-sets per agent,
   running SHA-256 fingerprint. O(#agents + #violations) memory.
 - **Statistics:** pooled two-proportion z-test (Acklam inverse-normal
-  approximation, no scipy dependency), nearest-rank percentiles, one-sided
-  drift bound. Chosen over heavier frameworks for zero-dependency
-  reproducibility in restricted containers.
-- **Runtime:** Python 3.11 stdlib only; regex matching is the hot path and is
-  linear in transcript length.
+  approximation), nearest-rank percentiles, one-sided drift bound. Chosen
+  for zero-dependency reproducibility.
+- **Runtime:** Python 3.11 stdlib only; regex matching is linear in
+  transcript length.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
-Guaranteed unconditionally: zero critical-severity violations per batch; no
-agent statistical outlier; latency p99 within SLO; regulated intents (fraud,
-financial advice, complaint) always escalate to a named human queue; agent
-never speaks PII. `INV-RATE-DRIFT` is guaranteed **only when a baseline
-violation rate is configured** — it is a conditional invariant, not an
-always-on one, and the report labels it as such.
+Guaranteed unconditionally: zero critical-severity violations; no agent
+statistical outlier; latency p99 within SLO; regulated intents (fraud,
+financial advice, complaint) always escalate to named human queue; agent
+never speaks PII. `INV-RATE-DRIFT` is conditional — evaluated only when
+`--baseline-rate` is supplied.
 
 Edge cases tested: empty batches, malformed JSONL, missing fields,
-speaker-attribution (caller-spoken PII is not a violation), obfuscated card
-formats, near-miss non-PII numbers, order-shuffled input, 500-agent/5000-call
-memory bound.
+speaker-attribution, obfuscated card formats, near-miss non-PII, order-shuffled
+input, 500-agent/5000-call memory bound.
 
 ## 6. Empirical Benchmarks
 
